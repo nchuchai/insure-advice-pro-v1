@@ -1,0 +1,6 @@
+{
+  "name": "Insure Advice Broker",
+  "description": "ระบบบริหารงานนายหน้าประกันวินาศภัยครบวงจร ตั้งแต่รับข้อมูลลูกค้า ใบเสนอราคา อนุมัติอีเมล กรมธรรม์ ค่านายหน้า และตัวชี้วัด KPI",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
