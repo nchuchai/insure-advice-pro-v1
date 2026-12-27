@@ -4,6 +4,11 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
+import {
+  computeContentHash,
+  hmacIdentifier as hmacIdentifierWithKey,
+  maskThaiId,
+} from './server/utils/crypto.ts';
 import type {
   AuditLogRecord,
   CommissionRecord,
@@ -52,32 +57,7 @@ interface DatabaseState {
 }
 
 function hmacIdentifier(value: string): string {
-  return crypto.createHmac('sha256', ENCRYPTION_KEY).update(value.trim().toLowerCase()).digest('hex');
-}
-
-function maskThaiId(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length < 4) return 'xxxx-xxxx-xxxx';
-  return `x-xxxx-xxxxx-${digits.slice(-4, -2)}-${digits.slice(-2)}`;
-}
-
-function computeContentHash(draft: {
-  to: string[];
-  cc: string[];
-  subject: string;
-  body: string;
-  attachments: Array<{ name: string; sha256: string; sizeKb: number }>;
-  version: number;
-}): string {
-  const canonical = JSON.stringify({
-    version: draft.version,
-    to: [...draft.to].sort(),
-    cc: [...draft.cc].sort(),
-    subject: draft.subject.trim(),
-    body: draft.body.trim(),
-    attachments: draft.attachments.map((a) => `${a.name}:${a.sha256}`).sort(),
-  });
-  return crypto.createHash('sha256').update(canonical).digest('hex');
+  return hmacIdentifierWithKey(value, ENCRYPTION_KEY);
 }
 
 function createInitialState(): DatabaseState {
