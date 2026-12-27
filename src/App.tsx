@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import {
   BarChart3,
   CheckSquare,
@@ -11,13 +11,24 @@ import {
   X,
 } from 'lucide-react';
 import { ApiRequestError, brokerApi, type WorkspaceSnapshot } from './api/client';
-import { EmailApprovalGateView } from './components/EmailApprovalGateView';
-import { IntakeCustomersView } from './components/IntakeCustomersView';
-import { IntegrationsAuditView } from './components/IntegrationsAuditView';
 import { OverviewKpiView } from './components/OverviewKpiView';
-import { RequestsQuotationsView } from './components/RequestsQuotationsView';
-import { SalesCommissionView } from './components/SalesCommissionView';
 import type { UserAccount } from './types/broker';
+
+const EmailApprovalGateView = lazy(() =>
+  import('./components/EmailApprovalGateView').then((m) => ({ default: m.EmailApprovalGateView })),
+);
+const IntakeCustomersView = lazy(() =>
+  import('./components/IntakeCustomersView').then((m) => ({ default: m.IntakeCustomersView })),
+);
+const IntegrationsAuditView = lazy(() =>
+  import('./components/IntegrationsAuditView').then((m) => ({ default: m.IntegrationsAuditView })),
+);
+const RequestsQuotationsView = lazy(() =>
+  import('./components/RequestsQuotationsView').then((m) => ({ default: m.RequestsQuotationsView })),
+);
+const SalesCommissionView = lazy(() =>
+  import('./components/SalesCommissionView').then((m) => ({ default: m.SalesCommissionView })),
+);
 
 type NavKey = 'overview' | 'intake' | 'requests' | 'email' | 'sales' | 'audit';
 
@@ -340,7 +351,11 @@ export default function App() {
               <div className="h-80 bg-white border border-slate-200 rounded-lg animate-pulse" />
             </div>
           ) : (
-            <>
+            <Suspense
+              fallback={
+                <div className="h-64 bg-white border border-slate-200 rounded-lg animate-pulse" />
+              }
+            >
               {activeTab === 'overview' && (
                 <OverviewKpiView data={workspace} onNavigate={(tab) => setActiveTab(tab)} />
               )}
@@ -390,7 +405,7 @@ export default function App() {
                   onNotice={handleNotice}
                 />
               )}
-            </>
+            </Suspense>
           )}
         </main>
       </div>
