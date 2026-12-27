@@ -9,6 +9,7 @@ import {
   hmacIdentifier as hmacIdentifierWithKey,
   maskThaiId,
 } from './server/utils/crypto.ts';
+import { initPostgresSchema } from './server/db/postgres.ts';
 import type {
   AuditLogRecord,
   CommissionRecord,
@@ -867,6 +868,14 @@ function computeKpis(): KpiMeasurement[] {
 }
 
 async function startServer() {
+  if (process.env.DATABASE_URL) {
+    try {
+      await initPostgresSchema();
+      console.log('PostgreSQL schema initialized');
+    } catch (err) {
+      console.error('PostgreSQL schema initialization failed:', err);
+    }
+  }
   const app = express();
 
   const allowedOrigins = (process.env.CORS_ORIGIN || '*')
