@@ -262,14 +262,16 @@ export default function App() {
                 </span>
               </div>
             )}
-            <button
-              type="button"
-              onClick={handleResetDemo}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              รีเซ็ตข้อมูลทดสอบ
-            </button>
+            {import.meta.env.DEV && (
+              <button
+                type="button"
+                onClick={handleResetDemo}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                รีเซ็ตข้อมูลทดสอบ
+              </button>
+            )}
           </div>
         </header>
 
