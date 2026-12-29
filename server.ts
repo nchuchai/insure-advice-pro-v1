@@ -10,6 +10,7 @@ import {
   maskThaiId,
 } from './server/utils/crypto.ts';
 import { initPostgresSchema } from './server/db/postgres.ts';
+import { signAuthToken, verifyAuthToken } from './server/utils/jwt.ts';
 import type {
   AuditLogRecord,
   CommissionRecord,
@@ -686,7 +687,12 @@ function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
     return sendError(res, 401, 'UNAUTHORIZED', 'กรุณายืนยันตัวตนด้วย Bearer Token', correlationId);
   }
   const token = auth.slice(7).trim();
-  const userId = token.startsWith('demo-token-') ? token.slice('demo-token-'.length) : token;
+  const jwtPayload = verifyAuthToken(token);
+  const userId = jwtPayload
+    ? jwtPayload.sub
+    : token.startsWith('demo-token-')
+      ? token.slice('demo-token-'.length)
+      : token;
   const user = db.users.find((u) => u.id === userId && u.status === 'ACTIVE');
   if (!user) {
     return sendError(res, 401, 'INVALID_TOKEN', 'Session ไม่ถูกต้องหรือหมดอายุ', correlationId);
@@ -920,14 +926,33 @@ async function startServer() {
     res.json({ users: db.users });
   });
 
+  app.post('/api/v1/auth/login', (req: AuthedRequest, res) => {
+    const { email, password } = req.body as { email?: string; password?: string };
+    if (!email || !password) {
+      return sendError(res, 400, 'VALIDATION_ERROR', 'กรุณาระบุอีเมลและรหัสผ่าน', req.correlationId!);
+    }
+    const user = db.users.find(
+      (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.status === 'ACTIVE',
+    );
+    const expectedPassword = process.env.AUTH_DEFAULT_PASSWORD || 'InsurePro@2026';
+    if (!user || password !== expectedPassword) {
+      return sendError(res, 401, 'INVALID_CREDENTIALS', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', req.correlationId!);
+    }
+    const accessToken = signAuthToken({ sub: user.id, email: user.email, role: user.role });
+    recordAudit(user, 'AUTH_LOGIN', 'user', user.id, null, { method: 'password' }, req.correlationId!);
+    saveDatabase();
+    res.json({ accessToken, user });
+  });
+
   app.post('/api/v1/auth/switch-role', (req: AuthedRequest, res) => {
     const { userId } = req.body as { userId?: string };
     const user = db.users.find((u) => u.id === userId && u.status === 'ACTIVE');
     if (!user) {
       return sendError(res, 404, 'USER_NOT_FOUND', 'ไม่พบบัญชีผู้ใช้งานที่เลือก', req.correlationId!);
     }
+    const accessToken = signAuthToken({ sub: user.id, email: user.email, role: user.role });
     res.json({
-      accessToken: `demo-token-${user.id}`,
+      accessToken,
       user,
     });
   });
