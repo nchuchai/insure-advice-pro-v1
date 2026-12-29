@@ -166,7 +166,7 @@ export default function App() {
             id="role-switcher"
             value={workspace?.actor.id || ''}
             onChange={(e) => handleSwitchRole(e.target.value)}
-            className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="w-full px-2.5 py-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
           >
             {demoUsers.map((u) => (
               <option key={u.id} value={u.id}>
@@ -231,7 +231,7 @@ export default function App() {
                 aria-label="สลับบทบาทผู้ใช้งาน"
                 value={workspace?.actor.id || ''}
                 onChange={(e) => handleSwitchRole(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-md"
+                className="w-full px-2.5 py-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-md"
               >
                 {demoUsers.map((u) => (
                   <option key={u.id} value={u.id}>
