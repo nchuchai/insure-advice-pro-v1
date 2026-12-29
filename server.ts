@@ -10,6 +10,7 @@ import {
   maskThaiId,
 } from './server/utils/crypto.ts';
 import { initPostgresSchema } from './server/db/postgres.ts';
+import { createRateLimiter } from './server/middleware/rateLimit.ts';
 import { signAuthToken, verifyAuthToken } from './server/utils/jwt.ts';
 import type {
   AuditLogRecord,
@@ -926,7 +927,13 @@ async function startServer() {
     res.json({ users: db.users });
   });
 
-  app.post('/api/v1/auth/login', (req: AuthedRequest, res) => {
+  const authLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    message: 'พยายามเข้าสู่ระบบถี่เกินไป กรุณารอสักครู่แล้วลองใหม่',
+  });
+
+  app.post('/api/v1/auth/login', authLimiter, (req: AuthedRequest, res) => {
     const { email, password } = req.body as { email?: string; password?: string };
     if (!email || !password) {
       return sendError(res, 400, 'VALIDATION_ERROR', 'กรุณาระบุอีเมลและรหัสผ่าน', req.correlationId!);
