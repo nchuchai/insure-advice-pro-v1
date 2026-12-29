@@ -76,7 +76,7 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="admin@insureadvice.co.th"
+                placeholder="admin.approve@insureadvice.co.th"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
@@ -130,14 +130,14 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => fillDemoAccount('admin@insureadvice.co.th')}
+                  onClick={() => fillDemoAccount('admin.approve@insureadvice.co.th')}
                   className="px-3 py-2 text-xs font-medium text-amber-900 bg-white border border-amber-300 hover:bg-amber-100 rounded-lg transition-colors"
                 >
                   เติมบัญชี Admin
                 </button>
                 <button
                   type="button"
-                  onClick={() => fillDemoAccount('broker1@insureadvice.co.th')}
+                  onClick={() => fillDemoAccount('somchai.b@insureadvice.co.th')}
                   className="px-3 py-2 text-xs font-medium text-amber-900 bg-white border border-amber-300 hover:bg-amber-100 rounded-lg transition-colors"
                 >
                   เติมบัญชี Broker
