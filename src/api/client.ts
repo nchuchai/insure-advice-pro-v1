@@ -81,6 +81,12 @@ async function requestJson<T>(
 }
 
 export const brokerApi = {
+  login: (email: string, password: string) =>
+    requestJson<{ accessToken: string; user: UserAccount }>('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+
   getDemoUsers: () => requestJson<{ users: UserAccount[] }>('/api/v1/auth/users'),
 
   switchRole: (userId: string) =>

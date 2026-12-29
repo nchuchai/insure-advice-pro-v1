@@ -4,6 +4,7 @@ import {
   CheckSquare,
   FileSpreadsheet,
   Inbox,
+  LogOut,
   Menu,
   RotateCcw,
   ShieldCheck,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { ApiRequestError, brokerApi, type WorkspaceSnapshot } from './api/client';
+import { LoginView } from './components/LoginView';
 import { OverviewKpiView } from './components/OverviewKpiView';
 import type { UserAccount } from './types/broker';
 
@@ -46,9 +48,11 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [demoUsers, setDemoUsers] = useState<UserAccount[]>([]);
-  const [token, setToken] = useState<string>('demo-token-usr-admin');
+  const [token, setToken] = useState<string>(
+    () => localStorage.getItem('insure_advice_token') || '',
+  );
   const [workspace, setWorkspace] = useState<WorkspaceSnapshot | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(localStorage.getItem('insure_advice_token')));
 
   const [notice, setNotice] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<{
@@ -95,13 +99,33 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     loadWorkspace(token);
   }, [loadWorkspace, token]);
+
+  function handleLoginSuccess(newToken: string) {
+    localStorage.setItem('insure_advice_token', newToken);
+    setErrorBanner(null);
+    setToken(newToken);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('insure_advice_token');
+    setToken('');
+    setWorkspace(null);
+    setNotice(null);
+    setErrorBanner(null);
+  }
 
   async function handleSwitchRole(userId: string) {
     try {
       setErrorBanner(null);
       const res = await brokerApi.switchRole(userId);
+      localStorage.setItem('insure_advice_token', res.accessToken);
       setToken(res.accessToken);
       await loadWorkspace(res.accessToken);
       setNotice(`สลับผู้ใช้งานเป็น ${res.user.fullName} (สิทธิ์: ${res.user.role}) แล้ว`);
@@ -121,6 +145,10 @@ export default function App() {
   }
 
   const activeNav = NAV_ITEMS.find((item) => item.key === activeTab)!;
+
+  if (!token) {
+    return <LoginView onLoginSuccess={handleLoginSuccess} />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
@@ -283,6 +311,14 @@ export default function App() {
                 รีเซ็ตข้อมูลทดสอบ
               </button>
             )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              ออกจากระบบ
+            </button>
           </div>
         </header>
 
