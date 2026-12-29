@@ -26,3 +26,27 @@ export async function initPostgresSchema(): Promise<boolean> {
   await pgPool.query(sql);
   return true;
 }
+
+export async function loadStateFromPostgres<T>(): Promise<T | null> {
+  const pgPool = getPostgresPool();
+  if (!pgPool) return null;
+
+  const result = await pgPool.query<{ payload: T }>(
+    'SELECT payload FROM app_state WHERE id = $1 LIMIT 1',
+    ['primary'],
+  );
+  return result.rows[0]?.payload ?? null;
+}
+
+export async function saveStateToPostgres<T>(state: T): Promise<void> {
+  const pgPool = getPostgresPool();
+  if (!pgPool) return;
+
+  await pgPool.query(
+    `INSERT INTO app_state (id, payload, updated_at)
+     VALUES ($1, $2::jsonb, NOW())
+     ON CONFLICT (id)
+     DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+    ['primary', JSON.stringify(state)],
+  );
+}

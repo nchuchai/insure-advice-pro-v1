@@ -9,7 +9,11 @@ import {
   hmacIdentifier as hmacIdentifierWithKey,
   maskThaiId,
 } from './server/utils/crypto.ts';
-import { initPostgresSchema } from './server/db/postgres.ts';
+import {
+  initPostgresSchema,
+  loadStateFromPostgres,
+  saveStateToPostgres,
+} from './server/db/postgres.ts';
 import { createRateLimiter } from './server/middleware/rateLimit.ts';
 import { signAuthToken, verifyAuthToken } from './server/utils/jwt.ts';
 import type {
@@ -618,6 +622,12 @@ function loadDatabase(): DatabaseState {
 let db: DatabaseState = loadDatabase();
 
 function saveDatabase() {
+  if (process.env.DATABASE_URL) {
+    void saveStateToPostgres(db).catch((err) => {
+      console.error('Failed to persist state to PostgreSQL:', err);
+    });
+    return;
+  }
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -878,9 +888,16 @@ async function startServer() {
   if (process.env.DATABASE_URL) {
     try {
       await initPostgresSchema();
-      console.log('PostgreSQL schema initialized');
+      const pgState = await loadStateFromPostgres<DatabaseState>();
+      if (pgState) {
+        db = pgState;
+        console.log('Loaded state from PostgreSQL');
+      } else {
+        await saveStateToPostgres(db);
+        console.log('Initialized PostgreSQL state');
+      }
     } catch (err) {
-      console.error('PostgreSQL schema initialization failed:', err);
+      console.error('PostgreSQL initialization failed:', err);
     }
   }
   const app = express();
@@ -916,7 +933,7 @@ async function startServer() {
   app.get('/api/v1/health/ready', (_req, res) => {
     res.json({
       status: 'ready',
-      storage: 'json-persistence',
+      storage: process.env.DATABASE_URL ? 'postgresql' : 'json-persistence',
       usersCount: db.users.length,
       timestamp: new Date().toISOString(),
     });
