@@ -125,8 +125,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-neutral-950 text-neutral-100 border-r border-neutral-800">
-        <div className="h-16 px-6 flex items-center border-b border-neutral-800">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-blue-950 text-white border-r border-blue-900">
+        <div className="h-16 px-6 flex items-center border-b border-blue-900">
           <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
             Insure Advice Broker
           </span>
@@ -143,8 +143,8 @@ export default function App() {
                 onClick={() => setActiveTab(item.key)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-neutral-800 text-white'
-                    : 'text-neutral-300 hover:bg-neutral-900 hover:text-white'
+                    ? 'bg-blue-800 text-white'
+                    : 'text-blue-100 hover:bg-blue-900 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -155,10 +155,10 @@ export default function App() {
         </nav>
 
         {/* RBAC Role Switcher for Testing */}
-        <div className="p-4 border-t border-neutral-800 bg-neutral-900/60 space-y-2.5">
+        <div className="p-4 border-t border-blue-900 bg-blue-900/50 space-y-2.5">
           <label
             htmlFor="role-switcher"
-            className="block text-xs font-semibold text-neutral-300"
+            className="block text-xs font-semibold text-blue-100"
           >
             ทดสอบสิทธิ์ผู้ใช้งาน (RBAC)
           </label>
@@ -192,13 +192,13 @@ export default function App() {
             className="fixed inset-0 bg-slate-900/40"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-full bg-neutral-950 text-neutral-100 h-full flex flex-col border-r border-neutral-800 z-10">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-neutral-800">
+          <aside className="relative w-72 max-w-full bg-blue-950 text-white h-full flex flex-col border-r border-blue-900 z-10">
+            <div className="h-16 px-5 flex items-center justify-between border-b border-blue-900">
               <span className="text-base font-bold text-white">Insure Advice Broker</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 text-neutral-400 hover:text-white"
+                className="p-2 text-blue-200 hover:text-white"
                 aria-label="ปิดเมนู"
               >
                 <X className="w-5 h-5" />
@@ -217,7 +217,7 @@ export default function App() {
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-md ${
-                      isActive ? 'bg-neutral-800 text-white' : 'text-neutral-300 hover:bg-neutral-900 hover:text-white'
+                      isActive ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-900 hover:text-white'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -226,7 +226,7 @@ export default function App() {
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-neutral-800 bg-neutral-900/60">
+            <div className="p-4 border-t border-blue-900 bg-blue-900/50">
               <select
                 aria-label="สลับบทบาทผู้ใช้งาน"
                 value={workspace?.actor.id || ''}
