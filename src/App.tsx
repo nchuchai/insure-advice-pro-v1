@@ -154,10 +154,10 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-blue-950 text-white border-r border-blue-900">
-        <div className="h-16 px-6 flex items-center border-b border-blue-900">
-          <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
-            Insure Advice Broker
-          </span>
+        <div className="h-16 px-4 flex items-center border-b border-blue-900">
+          <div className="bg-white/95 px-2.5 py-1 rounded-lg">
+            <img src="/logo.png" alt="Insure Advice Broker" className="h-8 object-contain" />
+          </div>
         </div>
 
         <nav className="flex-1 p-4 space-y-1" aria-label="เมนูหลัก">
@@ -221,8 +221,10 @@ export default function App() {
             onClick={() => setMobileMenuOpen(false)}
           />
           <aside className="relative w-72 max-w-full bg-blue-950 text-white h-full flex flex-col border-r border-blue-900 z-10">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-blue-900">
-              <span className="text-base font-bold text-white">Insure Advice Broker</span>
+            <div className="h-16 px-4 flex items-center justify-between border-b border-blue-900">
+              <div className="bg-white/95 px-2.5 py-1 rounded-lg">
+                <img src="/logo.png" alt="Insure Advice Broker" className="h-8 object-contain" />
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}

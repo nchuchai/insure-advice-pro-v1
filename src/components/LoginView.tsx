@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Building2, Eye, EyeOff, Lock } from 'lucide-react';
+import { Eye, EyeOff, Lock } from 'lucide-react';
 import { ApiRequestError, brokerApi } from '../api/client';
 
 interface LoginViewProps {
@@ -44,12 +44,11 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
       <div className="w-full max-w-md space-y-6">
         {/* Header Brand */}
         <div className="text-center space-y-2">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
-            <Building2 className="w-7 h-7" />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Insure Advice Broker
-          </h1>
+          <img
+            src="/logo.png"
+            alt="Insure Advice Broker"
+            className="h-16 mx-auto object-contain"
+          />
           <p className="text-sm text-slate-500">
             เข้าสู่ระบบเพื่อจัดการข้อมูลลูกค้า ใบเสนอราคา และกรมธรรม์
           </p>
