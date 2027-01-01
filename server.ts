@@ -981,6 +981,74 @@ async function startServer() {
     });
   });
 
+  const publicIntakeLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    message: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่',
+  });
+
+  app.post('/api/v1/public/intake', publicIntakeLimiter, (req: AuthedRequest, res) => {
+    const { fullName, phone, email, nationalId, productCode, consentAccepted } = req.body as {
+      fullName?: string;
+      phone?: string;
+      email?: string;
+      nationalId?: string;
+      productCode?: string;
+      consentAccepted?: boolean;
+    };
+    const digits = (nationalId || '').replace(/\D/g, '');
+    if (!fullName?.trim() || !phone?.trim() || !email?.trim() || digits.length !== 13 || !consentAccepted) {
+      return sendError(
+        res,
+        400,
+        'VALIDATION_ERROR',
+        'กรุณากรอกข้อมูลให้ครบถ้วน (เลขบัตร 13 หลัก และยินยอม PDPA)',
+        req.correlationId!,
+      );
+    }
+    const identifierHash = hmacIdentifier(digits);
+    let customer = db.customers.find((c) => c.identifierHash === identifierHash);
+    const now = new Date().toISOString();
+    if (!customer) {
+      const seq = String(db.customers.length + 1).padStart(3, '0');
+      customer = {
+        id: `cus-${crypto.randomUUID().slice(0, 6)}`,
+        customerCode: `CUST-2612-${seq}`,
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        maskedNationalId: maskThaiId(digits),
+        identifierHash,
+        consentStatus: 'GRANTED',
+        consentVersion: 'PDPA-v2.1',
+        source: 'LINE_OA',
+        createdAt: now,
+      };
+      db.customers.unshift(customer);
+    }
+    const product = db.products.find((p) => p.code === productCode) || db.products[0];
+    const reqSeq = String(db.requests.length + 1).padStart(3, '0');
+    const requestRecord: RequestRecord = {
+      id: `req-${crypto.randomUUID().slice(0, 6)}`,
+      requestNo: `REQ-2612-${reqSeq}`,
+      customerId: customer.id,
+      productId: product.id,
+      status: 'NEW',
+      source: 'LINE_OA',
+      priority: 'NORMAL',
+      fieldValues: {},
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.requests.unshift(requestRecord);
+    saveDatabase();
+    res.status(201).json({
+      status: 'CREATED',
+      customerCode: customer.customerCode,
+      requestNo: requestRecord.requestNo,
+    });
+  });
+
   // Reset demo data for repeat testing
   app.post('/api/v1/admin/reset-demo', requireAuth, requireRoles(['SUPER_ADMIN', 'ADMIN']), (req: AuthedRequest, res) => {
     db = createInitialState();

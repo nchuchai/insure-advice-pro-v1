@@ -14,6 +14,7 @@ import {
 import { ApiRequestError, brokerApi, type WorkspaceSnapshot } from './api/client';
 import { LoginView } from './components/LoginView';
 import { OverviewKpiView } from './components/OverviewKpiView';
+import { PublicIntakeView } from './components/PublicIntakeView';
 import type { UserAccount } from './types/broker';
 
 const EmailApprovalGateView = lazy(() =>
@@ -145,6 +146,10 @@ export default function App() {
   }
 
   const activeNav = NAV_ITEMS.find((item) => item.key === activeTab)!;
+
+  if (typeof window !== 'undefined' && window.location.pathname === '/intake') {
+    return <PublicIntakeView />;
+  }
 
   if (!token) {
     return <LoginView onLoginSuccess={handleLoginSuccess} />;

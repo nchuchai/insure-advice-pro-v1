@@ -87,6 +87,19 @@ export const brokerApi = {
       body: JSON.stringify({ email, password }),
     }),
 
+  submitPublicIntake: (payload: {
+    fullName: string;
+    phone: string;
+    email: string;
+    nationalId: string;
+    productCode: string;
+    consentAccepted: boolean;
+  }) =>
+    requestJson<{ status: string; customerCode: string; requestNo: string }>('/api/v1/public/intake', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   getDemoUsers: () => requestJson<{ users: UserAccount[] }>('/api/v1/auth/users'),
 
   switchRole: (userId: string) =>
