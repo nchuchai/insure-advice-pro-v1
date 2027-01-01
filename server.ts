@@ -1007,9 +1007,12 @@ async function startServer() {
       );
     }
     const identifierHash = hmacIdentifier(digits);
-    let customer = db.customers.find((c) => c.identifierHash === identifierHash);
+    const existingCustomer = db.customers.find((c) => c.identifierHash === identifierHash);
     const now = new Date().toISOString();
-    if (!customer) {
+    let customer: CustomerRecord;
+    if (existingCustomer) {
+      customer = existingCustomer;
+    } else {
       const seq = String(db.customers.length + 1).padStart(3, '0');
       customer = {
         id: `cus-${crypto.randomUUID().slice(0, 6)}`,
@@ -1021,12 +1024,12 @@ async function startServer() {
         identifierHash,
         consentStatus: 'GRANTED',
         consentVersion: 'PDPA-v2.1',
-        source: 'LINE_OA',
+        source: 'WEB',
         createdAt: now,
       };
       db.customers.unshift(customer);
     }
-    const product = db.products.find((p) => p.code === productCode) || db.products[0];
+    const product = db.products.find((p) => p.productCode === productCode) || db.products[0];
     const reqSeq = String(db.requests.length + 1).padStart(3, '0');
     const requestRecord: RequestRecord = {
       id: `req-${crypto.randomUUID().slice(0, 6)}`,
@@ -1034,7 +1037,7 @@ async function startServer() {
       customerId: customer.id,
       productId: product.id,
       status: 'NEW',
-      source: 'LINE_OA',
+      source: 'WEB',
       priority: 'NORMAL',
       fieldValues: {},
       createdAt: now,
